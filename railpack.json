@@ -17,7 +17,8 @@
       "libxdamage1",
       "libpango-1.0-0",
       "libcairo2",
-      "libcups2"
+      "libcups2",
+      "tini"
     ]
   }
 }

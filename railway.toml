@@ -2,6 +2,8 @@
 builder = "RAILPACK"
 
 [deploy]
-startCommand = "npm start"
+# tini runs as PID 1 and reaps the Chrome processes each wheel render leaves behind.
+# Without it they pile up as zombies until the 1000-process limit stops renders.
+startCommand = "tini -- npm start"
 restartPolicyType = "ON_FAILURE"
 restartPolicyMaxRetries = 10

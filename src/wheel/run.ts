@@ -133,6 +133,16 @@ export async function runWheelSpin(
     }
 
     const videoPath = await renderWheelVideo(outcome, compositionId);
+    if (!videoPath) {
+      await notifyWheelOwners(
+        bot,
+        [
+          "<b>Eli Selects - video failed</b>",
+          `Spin <code>#${spin.id}</code> posts as text only.`,
+          "Railway logs for brother-eli-assistant show why (search \"Wheel render report\").",
+        ].join("\n"),
+      );
+    }
     spin =
       updateWheelSpin(spin.id, {
         videoPath,
