@@ -1,4 +1,4 @@
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -84,9 +84,25 @@ function runRender(
     child.on("close", (code) => {
       clearTimeout(timer);
       if (code === 0) resolve();
-      else reject(new Error(`Wheel render exited ${code}: ${stderr.slice(-800)}`));
+      else reject(new Error(`Wheel render exited ${code}: ${stderr.slice(-2000)}`));
     });
   });
+}
+
+/**
+ * Log process and disk headroom after a failed render.
+ * Renders stop when leftover processes fill the container's process limit (pids.max).
+ */
+function logRenderFailureReport(): void {
+  const report = spawnSync(
+    "sh",
+    [
+      "-c",
+      'echo "processes: $(cat /sys/fs/cgroup/pids.current 2>/dev/null) of $(cat /sys/fs/cgroup/pids.max 2>/dev/null), zombies: $(ps -e -o stat= | grep -c Z)"; df -h /tmp /dev/shm',
+    ],
+    { encoding: "utf8", timeout: 20_000 },
+  );
+  console.warn(`Wheel render report:\n${(report.stdout || report.stderr || "").trimEnd()}`);
 }
 
 /**
@@ -118,6 +134,7 @@ export async function renderWheelVideo(
     return outputPath;
   } catch (error) {
     console.warn("Wheel video render failed:", error);
+    logRenderFailureReport();
     return null;
   }
 }
